@@ -110,7 +110,7 @@ The output is saved as `cluster_descriptions.json` and loaded by the Flask app a
 
 ### 1. Clone and install dependencies
 ```bash
-git clone https://github.com/Alibaligh03/customer-segmentation.git
+git clone https://github.com/Alibaligh03/Sakila-customer-segmentation.git
 cd customer-segmentation
 pip install -r requirements.txt
 ```
