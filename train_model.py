@@ -28,6 +28,7 @@ from google.genai import types
 DB_PATH        = "sqlite-sakila.db"
 N_CLUSTERS     = 5
 RANDOM_STATE   = 42
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 ICONS   = ["🎬", "😴", "🎭", "📽️", "⚡", "🏆", "💤", "🌟", "🔥", "👤"]
 COLORS  = ["#2DE2A8", "#6B7280", "#F59E0B", "#3B82F6", "#8B5CF6",
@@ -174,7 +175,7 @@ Do not include explanations.
 Do not wrap the JSON in ```json blocks.
 """
 
-client = genai.Client(api_key="GEMINI_API_KEY")
+client = genai.Client(api_key=GEMINI_API_KEY)
 
 
 
