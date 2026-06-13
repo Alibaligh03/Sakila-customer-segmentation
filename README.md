@@ -8,16 +8,6 @@ After each training run, **Gemini 2.5 Flash** automatically analyses the cluster
 
 ---
 
-## 🖥️ Demo
-
-Enter any customer ID between **1 and 599** to get their segment prediction in real time.
-
-| Home | Result |
-|------|--------|
-| ![Home](screenshots/Screenshot%202026-06-13%20at%203.43.15%20AM.png) | ![Result](screenshots/Screenshot%202026-06-13%20at%203.43.25%20AM.png) |
-
----
-
 ## 🗂️ Project Structure
 
 ```
