@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sakila Customer Segmentation</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.1/dist/full.min.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    code, .mono { font-family: 'IBM Plex Mono', monospace; }
+    body { background: #f8fafc; min-height: 100vh; color: #0f172a; }
+    .bg-grid {
+      background-image:
+        linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .search-input {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    .search-input::placeholder { color: #94a3b8; }
+    .search-btn {
+      background: #6366f1;
+      border: none;
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+      box-shadow: 0 4px 6px -1px rgba(99,102,241,0.2);
+    }
+    .search-btn:hover {
+      background: #4f46e5;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px -2px rgba(99,102,241,0.3);
+    }
+    .search-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+    .result-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+      animation: slideIn 0.4s ease both;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .cluster-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .prob-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: #f1f5f9;
+      overflow: hidden;
+    }
+    .prob-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+  </style>
+</head>
+<body class="bg-grid">
+
+  <!-- Header -->
+  <div class="w-full bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <span class="text-2xl">🎬</span>
+      <div>
+        <div class="font-bold text-slate-800 text-lg leading-tight">Sakila Segmentation</div>
+        <div class="text-xs text-slate-400 mono">Customer Behaviour Clustering · GMM · 5 Segments</div>
+      </div>
+    </div>
+    <div class="text-xs text-slate-400 mono hidden md:block">sqlite-sakila.db · 599 customers</div>
+  </div>
+
+  <!-- Main -->
+  <div class="max-w-2xl mx-auto px-4 py-12">
+
+    <!-- Title -->
+    <div class="text-center mb-10">
+      <h1 class="text-3xl font-extrabold text-slate-800 mb-2">Customer Lookup</h1>
+      <p class="text-slate-500 text-sm">Enter a customer ID (1–599) to fetch their rental behaviour and predicted segment.</p>
+    </div>
+
+    <!-- Search -->
+    <div class="flex gap-3 mb-10">
+      <input
+        id="customerInput"
+        type="number"
+        min="1" max="599"
+        placeholder="Enter customer ID (e.g. 42)"
+        class="search-input flex-1 rounded-xl px-5 py-4"
+        onkeydown="if(event.key==='Enter') lookup()"
+      />
+      <button id="searchBtn" onclick="lookup()" class="search-btn rounded-xl px-6 py-4 whitespace-nowrap">
+        Look Up
+      </button>
+    </div>
+
+    <!-- Error -->
+    <div id="errorBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-xl px-5 py-4 mb-6 text-sm mono"></div>
+
+    <!-- Result -->
+    <div id="resultBox" class="hidden result-card p-6">
+
+      <!-- Customer header -->
+      <div class="flex items-start justify-between mb-5">
+        <div>
+          <div class="text-xl font-bold text-slate-800" id="resName"></div>
+          <div class="text-sm text-slate-400 mono" id="resEmail"></div>
+          <div class="text-xs text-slate-400 mono mt-1" id="resId"></div>
+        </div>
+        <div id="resBadge" class="cluster-badge text-white"></div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <div class="stat-box">
+          <div class="text-xs text-slate-400 mb-1">Rentals</div>
+          <div class="font-bold text-slate-800 mono text-lg" id="statRentals"></div>
+        </div>
+        <div class="stat-box">
+          <div class="text-xs text-slate-400 mb-1">Total Spend</div>
+          <div class="font-bold text-slate-800 mono text-lg" id="statSpend"></div>
+        </div>
+        <div class="stat-box">
+          <div class="text-xs text-slate-400 mb-1">Days Inactive</div>
+          <div class="font-bold text-slate-800 mono text-lg" id="statRecency"></div>
+        </div>
+        <div class="stat-box">
+          <div class="text-xs text-slate-400 mb-1">Categories</div>
+          <div class="font-bold text-slate-800 mono text-lg" id="statCategories"></div>
+        </div>
+      </div>
+
+      <!-- Cluster info -->
+      <div id="clusterPanel" class="rounded-xl p-5 mb-5 border" style="border-color: #e2e8f0;">
+        <div class="flex items-center gap-2 mb-2">
+          <span id="clusterIcon" class="text-2xl"></span>
+          <span class="font-bold text-slate-700 text-base" id="clusterName"></span>
+        </div>
+        <p class="text-sm text-slate-500 mb-3" id="clusterSummary"></p>
+        <p class="text-sm text-slate-600 mb-4" id="clusterDetails"></p>
+        <ul class="space-y-1" id="clusterTraits"></ul>
+      </div>
+
+      <!-- Confidence -->
+      <div class="mb-5">
+        <div class="flex justify-between text-xs text-slate-400 mb-1">
+          <span>Confidence</span>
+          <span class="mono font-semibold" id="confPct"></span>
+        </div>
+        <div class="prob-bar">
+          <div class="prob-fill bg-indigo-400" id="confBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Probability breakdown -->
+      <div>
+        <div class="text-xs text-slate-400 mb-3 uppercase tracking-wider">Segment Probabilities</div>
+        <div id="probList" class="space-y-2"></div>
+      </div>
+
+      <!-- Timing -->
+      <div class="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-300 mono text-right" id="timing"></div>
+    </div>
+  </div>
+
+  <script>
+    const CLUSTER_NAMES = [
+      "Recently Active Regulars",
+      "Dormant Mid-Tier Customers",
+      "Low-Value Occasional Renters",
+      "Dormant Mid-Tenure Regulars",
+      "High-Value Power Renters"
+    ];
+    const CLUSTER_COLORS = ["#2DE2A8","#6B7280","#F59E0B","#3B82F6","#8B5CF6"];
+
+    async function lookup() {
+      const val = document.getElementById('customerInput').value.trim();
+      const btn = document.getElementById('searchBtn');
+      const errBox = document.getElementById('errorBox');
+      const resBox = document.getElementById('resultBox');
+
+      errBox.classList.add('hidden');
+      resBox.classList.add('hidden');
+
+      if (!val) { showError("Please enter a customer ID."); return; }
+
+      btn.disabled = true;
+      btn.textContent = "Loading...";
+
+      try {
+        const res = await fetch('/api/lookup', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({customer_id: val})
+        });
+        const data = await res.json();
+
+        if (data.error) { showError(data.error); return; }
+        render(data);
+      } catch(e) {
+        showError("Request failed. Is the Flask server running?");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Look Up";
+      }
+    }
+
+    function showError(msg) {
+      const b = document.getElementById('errorBox');
+      b.textContent = msg;
+      b.classList.remove('hidden');
+    }
+
+    function render(d) {
+      document.getElementById('resName').textContent = d.customer_name;
+      document.getElementById('resEmail').textContent = d.email;
+      document.getElementById('resId').textContent = `Customer ID: ${d.customer_id}`;
+
+      const color = d.cluster_color;
+      const badge = document.getElementById('resBadge');
+      badge.textContent = `${d.cluster_icon} ${d.cluster_name}`;
+      badge.style.background = color;
+
+      document.getElementById('statRentals').textContent = d.rental_count;
+      document.getElementById('statSpend').textContent = `$${d.total_spend.toFixed(2)}`;
+      document.getElementById('statRecency').textContent = `${d.days_since_last_rental}d`;
+      document.getElementById('statCategories').textContent = `${d.category_diversity}/16`;
+
+      document.getElementById('clusterPanel').style.borderColor = color;
+      document.getElementById('clusterPanel').style.background = color + '0D';
+      document.getElementById('clusterIcon').textContent = d.cluster_icon;
+      document.getElementById('clusterName').textContent = d.cluster_name;
+      document.getElementById('clusterSummary').textContent = d.cluster_summary;
+      document.getElementById('clusterDetails').textContent = d.cluster_details;
+
+      const traitsList = document.getElementById('clusterTraits');
+      traitsList.innerHTML = '';
+      d.cluster_traits.forEach(t => {
+        const li = document.createElement('li');
+        li.className = 'text-sm text-slate-600 flex items-start gap-2';
+        li.innerHTML = `<span style="color:${color}" class="mt-0.5">▸</span><span>${t}</span>`;
+        traitsList.appendChild(li);
+      });
+
+      document.getElementById('confPct').textContent = `${d.confidence.toFixed(1)}%`;
+      document.getElementById('confBar').style.width = `${d.confidence}%`;
+
+      const probList = document.getElementById('probList');
+      probList.innerHTML = '';
+      d.all_probabilities.forEach((p, i) => {
+        const isActive = i === d.cluster;
+        const div = document.createElement('div');
+        div.className = 'flex items-center gap-3';
+        div.innerHTML = `
+          <div class="text-xs text-slate-400 mono w-36 truncate">${CLUSTER_NAMES[i]}</div>
+          <div class="flex-1 prob-bar">
+            <div class="prob-fill" style="width:${p}%; background:${isActive ? CLUSTER_COLORS[i] : '#cbd5e1'}"></div>
+          </div>
+          <div class="text-xs mono font-semibold w-12 text-right ${isActive ? 'text-slate-700' : 'text-slate-300'}">${p.toFixed(1)}%</div>
+        `;
+        probList.appendChild(div);
+      });
+
+      document.getElementById('timing').textContent = `query + inference: ${d.elapsed_seconds}s`;
+      document.getElementById('resultBox').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
