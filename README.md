@@ -71,6 +71,8 @@ that it does not invent any.
 
 ## What the app does instead
 
+![customer lookup](screenshots/customer_lookup.jpg)
+
 `python app.py` → a customer ID gives:
 
 * **Value tier**: High / Mid / Low by total spend (cut-offs at the 1/3 and 2/3 quantiles, frozen in `model/segments.json`).
