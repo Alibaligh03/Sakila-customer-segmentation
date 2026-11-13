@@ -1,0 +1,36 @@
+{
+  "n_customers": 599,
+  "n_features": 22,
+  "pca_components": 11,
+  "gmm_free_parameters": 389,
+  "customers_per_parameter": 1.54,
+  "cluster_sizes": [
+    354,
+    157,
+    20,
+    59,
+    9
+  ],
+  "silhouette_of_v1_labels": 0.131,
+  "holdout_ari_mean": 0.772,
+  "holdout_ari_p05": 0.57,
+  "mean_max_posterior": 1.0,
+  "customers_with_stray_2006_02_rental": 158,
+  "stray_customers_in_one_v1_cluster": 157,
+  "ari_v1_labels_vs_has_stray_rental": 0.645,
+  "unreturned_rentals_in_v1_features": 183,
+  "unreturned_rentals_dated_2006_02": 182,
+  "same_pipeline_without_stray_rentals": {
+    "cluster_sizes": [
+      352,
+      21,
+      74,
+      140,
+      12
+    ],
+    "silhouette": 0.078,
+    "holdout_ari_mean": 0.289,
+    "holdout_ari_p05": 0.128
+  },
+  "note": "mean_max_posterior is the 'confidence' v1 showed users: how sure the model is of its own partition, not whether the segment is real. v1 looks stable only because one cluster is the stray-rental artefact."
+}

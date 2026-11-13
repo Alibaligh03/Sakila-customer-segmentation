@@ -1,0 +1,81 @@
+{
+  "n_customers": 599,
+  "features": [
+    "rental_count",
+    "recency_days",
+    "avg_film_rate",
+    "mature_share",
+    "late_return_share"
+  ],
+  "best_kmeans_silhouette_by_k": {
+    "2": 0.159,
+    "3": 0.153,
+    "4": 0.146,
+    "5": 0.151,
+    "6": 0.145,
+    "7": 0.149,
+    "8": 0.152
+  },
+  "null_test": {
+    "real_best_silhouette": 0.1586994898183825,
+    "null_mean": 0.15364155481884229,
+    "null_p95": 0.16183805754945232,
+    "null_max": 0.16524017882789668,
+    "p_value": 0.18407960199004975,
+    "n_sims": 200
+  },
+  "stability_kmeans": {
+    "2": {
+      "bootstrap_mean_ari": 0.6674893482815588,
+      "bootstrap_p05_ari": 0.1389793972302029,
+      "holdout_mean_ari": 0.2719347976369048,
+      "holdout_p05_ari": 0.030342326088164055
+    },
+    "3": {
+      "bootstrap_mean_ari": 0.5854064490451589,
+      "bootstrap_p05_ari": 0.2994361295909186,
+      "holdout_mean_ari": 0.25431954951909963,
+      "holdout_p05_ari": 0.12575425681386684
+    },
+    "4": {
+      "bootstrap_mean_ari": 0.41263723474162073,
+      "bootstrap_p05_ari": 0.28181757936744156,
+      "holdout_mean_ari": 0.22597963298040016,
+      "holdout_p05_ari": 0.11758425773173439
+    },
+    "5": {
+      "bootstrap_mean_ari": 0.36700155021735986,
+      "bootstrap_p05_ari": 0.2047466816302452,
+      "holdout_mean_ari": 0.20248070225646217,
+      "holdout_p05_ari": 0.13772092044836662
+    },
+    "6": {
+      "bootstrap_mean_ari": 0.35148058423135764,
+      "bootstrap_p05_ari": 0.24180044065085443,
+      "holdout_mean_ari": 0.201617995356565,
+      "holdout_p05_ari": 0.11278358239009333
+    }
+  },
+  "rental_count_vs_poisson": {
+    "mean": 26.480801335559267,
+    "variance": 25.721620761469786,
+    "dispersion": 0.9713309063245745,
+    "p_overdispersed": 0.684822793526208
+  },
+  "gmm_bic_k1_to_k4": {
+    "diag": {
+      "1": 8563.4,
+      "2": 8532.9,
+      "3": 8584.6,
+      "4": 8634.1
+    },
+    "full": {
+      "1": 8600.6,
+      "2": 8633.7,
+      "3": 8725.4,
+      "4": 8829.6
+    }
+  },
+  "natural_clusters_supported": false,
+  "decision_rule": "clusters are used only if null-test p < 0.05 AND hold-out ARI >= 0.6 for some k"
+}
