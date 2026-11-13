@@ -7,14 +7,14 @@ Design choices (each one fixes a problem in the first version of this project):
 
 * Observation window. Sakila's rentals run from 2005-05-24 to 2005-08-23, plus a
   batch of 182 rentals that all carry the single timestamp 2006-02-14 15:16:03,
-  all unreturned. They are a data-load artefact, not behaviour. Left in, they
-  make "recency" bimodal and make "unreturned rentals" a proxy for the artefact.
+  all unreturned. They are a data-load artifact, not behavior. Left in, they
+  make "recency" bimodal and make "unreturned rentals" a proxy for the artifact.
   Everything is computed inside [WINDOW_START, WINDOW_END).
 * Recency is measured from AS_OF (the day after the last real rental). The old code used a
-  hard-coded date from the artefact batch, which made recency meaningless.
+  hard-coded date from the artifact batch, which made recency meaningless.
 * Features are chosen to be as uncorrelated as possible. Total spend is not used
   (it is frequency x average payment); the number of distinct genres is replaced
-  by a normalised entropy (the distinct count grows with the number of rentals).
+  by a normalized entropy (the distinct count grows with the number of rentals).
 * Null handling: a ratio over zero rows is NULL and is kept as NaN, never
   silently turned into 0.
 """

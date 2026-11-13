@@ -32,5 +32,5 @@
     "holdout_ari_mean": 0.289,
     "holdout_ari_p05": 0.128
   },
-  "note": "mean_max_posterior is the 'confidence' v1 showed users: how sure the model is of its own partition, not whether the segment is real. v1 looks stable only because one cluster is the stray-rental artefact."
+  "note": "mean_max_posterior is the 'confidence' v1 showed users: how sure the model is of its own partition, not whether the segment is real. v1 looks stable only because one cluster is the stray-rental artifact."
 }

@@ -93,7 +93,7 @@ def main():
     df = pd.read_sql_query(V1_SQL, conn)
     stray = pd.read_sql_query(
         "SELECT customer_id, COUNT(*) AS n FROM rental WHERE rental_date >= '2006-01-01' GROUP BY 1", conn)
-    # same v1 pipeline, but only real rentals (before the 2006-02-14 load artefact) and recency measured from the real end
+    # same v1 pipeline, but only real rentals (before the 2006-02-14 load artifact) and recency measured from the real end
     clean_sql = (V1_SQL.replace("JOIN film_category fc ON f.film_id = fc.film_id",
                                 "JOIN film_category fc ON f.film_id = fc.film_id\nWHERE r.rental_date < '2006-01-01'")
                        .replace("julianday('2006-02-15')", "julianday('2005-08-24')"))
@@ -137,7 +137,7 @@ def main():
             "holdout_ari_p05": round(hc_p05, 3),
         },
         "note": "mean_max_posterior is the 'confidence' v1 showed users: how sure the model is of its own partition, "
-                "not whether the segment is real. v1 looks stable only because one cluster is the stray-rental artefact.",
+                "not whether the segment is real. v1 looks stable only because one cluster is the stray-rental artifact.",
     }
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / "old_model_audit.json").write_text(json.dumps(out, indent=2), encoding="utf-8")

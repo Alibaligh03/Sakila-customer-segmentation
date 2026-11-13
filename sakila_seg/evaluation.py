@@ -100,7 +100,7 @@ def bootstrap_stability(X: pd.DataFrame, algorithm: str, k: int, n_boot: int = 1
     """Refit on bootstrap resamples (preprocessing included) and compare with the full-data partition.
 
     ARI is computed on the customers that appear in the resample ("in-bag") by assigning
-    them the resample-model's labels via nearest-centre / predict, so the two partitions
+    them the resample-model's labels via nearest-center / predict, so the two partitions
     cover the same rows. Typical reading: >0.8 stable, 0.6-0.8 so-so, <0.6 not reproducible.
     """
     rng = np.random.default_rng(seed)

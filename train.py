@@ -92,7 +92,7 @@ def main(quick: bool):
         a = json.loads(audit.read_text())
         ax.axhline(a["holdout_ari_mean"], color="#ef4444", ls="--", label="v1 as shipped (k=5)")
         ax.axhline(a["same_pipeline_without_stray_rentals"]["holdout_ari_mean"], color="#f59e0b", ls=":",
-                   label="v1 pipeline, artefact rentals removed")
+                   label="v1 pipeline, artifact rentals removed")
     ax.axhline(0.6, color="#94a3b8", lw=.8); ax.text(ks[-1], 0.61, "0.6 = rule-of-thumb threshold",
                                                       ha="right", fontsize=7, color="#64748b")
     ax.set_ylim(0, 1); ax.set_xticks(ks); ax.set_xlabel("number of clusters k"); ax.set_ylabel("hold-out ARI (1 = identical)")

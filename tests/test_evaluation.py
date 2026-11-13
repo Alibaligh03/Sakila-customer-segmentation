@@ -8,8 +8,8 @@ from sakila_seg import evaluation as E
 
 def blobs(k, n_per=150, sep=6.0, d=4, seed=0):
     rng = np.random.default_rng(seed)
-    centres = rng.normal(0, sep, size=(k, d))
-    return pd.DataFrame(np.vstack([rng.normal(c, 1.0, size=(n_per, d)) for c in centres]),
+    centers = rng.normal(0, sep, size=(k, d))
+    return pd.DataFrame(np.vstack([rng.normal(c, 1.0, size=(n_per, d)) for c in centers]),
                         columns=[f"f{i}" for i in range(d)])
 
 
