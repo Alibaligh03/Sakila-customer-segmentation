@@ -23,13 +23,13 @@ The original version (v1) is preserved in this repository's git history, before 
 Everything below is reproducible: `python audit_old_model.py` (v1 pipeline, same SQL, written to
 `results/old_model_audit.json`).
 
-1. **The largest v1 segment is a data artefact.** Sakila has 182 rentals that all carry the single timestamp
+1. **The largest v1 segment is a data artifact.** Sakila has 182 rentals that all carry the single timestamp
    2006-02-14 15:16:03, months after all other activity (last real rental: 2005-08-23), and all are unreturned.
    158 customers have one. v1's cluster 1 (157 customers) contains 157 of those 158. Cluster membership has an
    adjusted Rand index of 0.65 with "has a stray rental". v1's `unreturned_count` (183 in total) and its
-   `customer_lifespan_days` and `days_since_last_rental` features were measuring this artefact.
-2. **v1 looked stable only because of the artefact.** Two models trained on disjoint halves of the customers
-   agree at ARI 0.77 on held-out customers. With the artefact rentals removed, the same pipeline falls to ARI 0.29
+   `customer_lifespan_days` and `days_since_last_rental` features were measuring this artifact.
+2. **v1 looked stable only because of the artifact.** Two models trained on disjoint halves of the customers
+   agree at ARI 0.77 on held-out customers. With the artifact rentals removed, the same pipeline falls to ARI 0.29
    and silhouette 0.078.
 3. **Far too flexible for the data.** 11 principal components × 5 full-covariance Gaussians = 389 free parameters
    for 599 customers. The "confidence" it reported averaged 100 %.
