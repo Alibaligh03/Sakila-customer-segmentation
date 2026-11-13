@@ -15,7 +15,7 @@ The original version (v1) is preserved in this repository's git history, before 
 | Model size vs data | 389 free parameters for 599 customers (1.5 customers per parameter) | No fitted model, nothing to overfit |
 | "Confidence" shown | Mean 100 %: the model is sure of its own partition, which says nothing about whether it is real | Removed. Shows percentiles against all customers instead |
 | Segment descriptions | Written by an LLM and never checked against the data | Generated from the customer's own numbers, unit-tested |
-| Data issues | 182 rentals dated 2006-02-14 treated as behaviour | Excluded and documented |
+| Data issues | 182 rentals dated 2006-02-14 treated as behavior | Excluded and documented |
 | Tests | None | 28 tests, including positive and negative controls for the validation |
 
 ## What was wrong with v1
